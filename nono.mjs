@@ -105,7 +105,7 @@ export class Job {
   constructor(pz, opts = {}) {
     this.pz = pz; const N = pz.W * pz.H; this.N = N;
     const ls = new Solver(pz);
-    const grid = new Int8Array(N);
+    const grid = opts.grid ? opts.grid.slice() : new Int8Array(N);
     this.result = null; this.dead = false; this.used = 0;
     if (!ls.propagate(grid, true)) { this.dead = true; return; }
     let done = true;
@@ -119,6 +119,7 @@ export class Job {
       const q = a * b / (a * b + (1 - a) * (1 - b));
       s.polarity[i] = q > 0.5 ? 1 : -1;
     }
+    if (opts.phase) for (let i = 0; i < N; i++) if (grid[i] === U) s.polarity[i] = opts.phase[i] > 0.5 ? 1 : -1;
     if (opts.cellsOnly) s.decN = N;
     this.s = s;
   }
